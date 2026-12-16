@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
 class PaypalCheckoutResult {
@@ -152,65 +152,6 @@ class _PaypalCheckoutViewState extends State<PaypalCheckoutView> {
     }
 
     return false;
-  }
-
-  Future<NavigationActionPolicy> _handleNavigation(
-    InAppWebViewController controller,
-    NavigationAction navigationAction,
-  ) async {
-    if (_finished) {
-      return NavigationActionPolicy.CANCEL;
-    }
-
-    final url = navigationAction.request.url;
-
-    if (url == null) {
-      return NavigationActionPolicy.ALLOW;
-    }
-
-    // Check cancellation FIRST.
-    if (_matchesEndpoint(url, _cancelUri)) {
-      _finish(
-        const PaypalCheckoutResult.cancelled(),
-      );
-
-      return NavigationActionPolicy.CANCEL;
-    }
-
-    // Buyer returned from PayPal.
-    if (_matchesEndpoint(url, _returnUri)) {
-      final returnedOrderId = url.queryParameters['token'] ?? url.queryParameters['orderId'];
-
-      if (returnedOrderId == null || returnedOrderId.isEmpty) {
-        _finish(
-          const PaypalCheckoutResult.failed(
-            'PayPal did not return an Order ID.',
-          ),
-        );
-
-        return NavigationActionPolicy.CANCEL;
-      }
-
-      // Never accept a different order ID from the redirect.
-      if (returnedOrderId != widget.orderId) {
-        _finish(
-          const PaypalCheckoutResult.failed(
-            'PayPal returned an unexpected Order ID.',
-          ),
-        );
-
-        return NavigationActionPolicy.CANCEL;
-      }
-
-      // Approval only. No capture happens here.
-      _finish(
-        PaypalCheckoutResult.approved(returnedOrderId),
-      );
-
-      return NavigationActionPolicy.CANCEL;
-    }
-
-    return NavigationActionPolicy.ALLOW;
   }
 
   @override
